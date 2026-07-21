@@ -1,3 +1,5 @@
+import { MouseProvider } from './context/MouseContext'
+import DiamondFogBackground from './components/DiamondFogBackground'
 import Navbar from './components/Navbar'
 import Hero from './components/Hero'
 import ProductGallery from './components/ProductGallery'
@@ -7,15 +9,18 @@ import Footer from './components/Footer'
 
 export default function App() {
   return (
-    <div className="relative">
-      <Navbar />
-      <main>
-        <Hero />
-        <ProductGallery />
-        <Features />
-        <Contact />
-      </main>
-      <Footer />
-    </div>
+    <MouseProvider>
+      <DiamondFogBackground />
+      <div className="relative z-10">
+        <Navbar />
+        <main>
+          <Hero />
+          <ProductGallery />
+          <Features />
+          <Contact />
+        </main>
+        <Footer />
+      </div>
+    </MouseProvider>
   )
 }

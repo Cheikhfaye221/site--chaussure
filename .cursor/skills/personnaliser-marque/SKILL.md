@@ -36,11 +36,12 @@ Les couleurs sont définies dans `src/index.css` via `@theme` :
 
 | Variable | Usage | Défaut |
 |----------|-------|--------|
-| `--color-gold` | Accents, boutons, titres | `#d4af37` |
-| `--color-gold-light` | Hover, dégradés | `#f4e4a6` |
-| `--color-dark` | Fond principal | `#0a0a0f` |
-| `--color-dark-card` | Cartes produits | `#12121a` |
-| `--color-accent` | Highlights, lumières | `#ff3366` |
+| `--color-violet` | Accents, boutons, titres | `#7c3aed` |
+| `--color-violet-light` | Hover, dégradés | `#a78bfa` |
+| `--color-violet-pale` | Fonds, brouillard | `#ede9fe` |
+| `--color-violet-fog` | Fond principal | `#f5f3ff` |
+| `--color-ink` | Texte principal | `#1e1b4b` |
+| `--color-ink-muted` | Texte secondaire | `#6b7280` |
 
 ## Typographie
 

@@ -3,11 +3,14 @@
 @theme {
   --font-display: "Bebas Neue", sans-serif;
   --font-body: "Outfit", sans-serif;
-  --color-gold: #d4af37;
-  --color-gold-light: #f4e4a6;
-  --color-dark: #0a0a0f;
-  --color-dark-card: #12121a;
-  --color-accent: #ff3366;
+  --color-violet: #7c3aed;
+  --color-violet-light: #a78bfa;
+  --color-violet-dark: #5b21b6;
+  --color-violet-pale: #ede9fe;
+  --color-violet-fog: #f5f3ff;
+  --color-white: #ffffff;
+  --color-ink: #1e1b4b;
+  --color-ink-muted: #6b7280;
 }
 
 * {
@@ -22,14 +25,14 @@ html {
 
 body {
   font-family: var(--font-body);
-  background: var(--color-dark);
-  color: #ffffff;
+  background: var(--color-violet-fog);
+  color: var(--color-ink);
   overflow-x: hidden;
 }
 
 ::selection {
-  background: var(--color-gold);
-  color: var(--color-dark);
+  background: var(--color-violet);
+  color: white;
 }
 
 ::-webkit-scrollbar {
@@ -37,27 +40,41 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--color-dark);
+  background: var(--color-violet-pale);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--color-gold);
+  background: var(--color-violet-light);
   border-radius: 3px;
 }
 
 .gradient-text {
-  background: linear-gradient(135deg, var(--color-gold) 0%, var(--color-gold-light) 50%, var(--color-gold) 100%);
+  background: linear-gradient(135deg, var(--color-violet) 0%, var(--color-violet-light) 50%, #c4b5fd 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
 }
 
 .glass {
-  background: rgba(255, 255, 255, 0.03);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.65);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(124, 58, 237, 0.12);
 }
 
-.glow-gold {
-  box-shadow: 0 0 40px rgba(212, 175, 55, 0.15);
+.glow-violet {
+  box-shadow: 0 0 40px rgba(124, 58, 237, 0.15);
+}
+
+.shoe-image {
+  transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
+}
+
+.group:hover .shoe-image {
+  transform: scale(1.08);
+}
+
+.section-content {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 600px;
 }

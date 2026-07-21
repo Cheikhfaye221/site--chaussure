@@ -1,4 +1,4 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-  <rect width="100" height="100" rx="20" fill="#0a0a0f"/>
-  <text x="50" y="68" text-anchor="middle" font-family="Arial Black" font-size="50" fill="#d4af37">S</text>
+  <rect width="100" height="100" rx="20" fill="#faf5ff"/>
+  <text x="50" y="68" text-anchor="middle" font-family="Arial Black" font-size="50" fill="#7c3aed">S</text>
 </svg>

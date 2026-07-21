@@ -1,25 +1,24 @@
+import { memo } from 'react'
 import { motion } from 'framer-motion'
 import { products } from '../data/products'
 import ProductCard from './ProductCard'
 
-export default function ProductGallery() {
+function ProductGallery() {
   return (
-    <section id="collection" className="relative py-32 px-6">
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-gold/[0.02] to-transparent" />
-
+    <section id="collection" className="relative py-28 px-6 section-content">
       <div className="relative max-w-7xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-20"
+          className="text-center mb-16"
         >
-          <p className="text-gold text-sm uppercase tracking-[0.3em] mb-4">Notre Collection</p>
-          <h2 className="font-display text-6xl md:text-7xl tracking-wide mb-6">
+          <p className="text-violet text-sm uppercase tracking-[0.3em] mb-4 font-medium">Notre Collection</p>
+          <h2 className="font-display text-6xl md:text-7xl tracking-wide mb-6 text-ink">
             CHOISISSEZ VOTRE <span className="gradient-text">STYLE</span>
           </h2>
-          <p className="text-white/50 max-w-xl mx-auto text-lg">
-            Chaque modèle est visualisable en 3D. Tournez, zoomez, explorez avant d'acheter.
+          <p className="text-ink-muted max-w-xl mx-auto text-lg">
+            Des photos haute qualité pour chaque modèle. Trouvez la paire qui vous correspond.
           </p>
         </motion.div>
 
@@ -32,3 +31,5 @@ export default function ProductGallery() {
     </section>
   )
 }
+
+export default memo(ProductGallery)

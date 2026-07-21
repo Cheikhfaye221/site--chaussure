@@ -21,9 +21,10 @@ paths: "src/data/products.ts,src/components/ProductCard.tsx"
 {
   id: "slug-unique",        // kebab-case, unique
   name: "Nom du modèle",
-  brand: "SneakVerse",      // ou marque personnalisée
-  price: 199,               // en euros
+  brand: "SneakVerse",
+  price: 199,
   description: "Description courte et accrocheuse.",
+  image: "https://url-de-la-photo.jpg",  // photo HD de la chaussure
   colors: {
     primary: "#hex",        // couleur principale de la tige
     secondary: "#hex",      // talon, langue

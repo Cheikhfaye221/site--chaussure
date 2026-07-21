@@ -1,10 +1,11 @@
+import { memo } from 'react'
 import { motion } from 'framer-motion'
 
 const features = [
   {
-    icon: '🎯',
-    title: 'Visualisation 3D',
-    description: 'Explorez chaque chaussure sous tous les angles avant de commander.',
+    icon: '📸',
+    title: 'Photos HD',
+    description: 'Chaque modèle présenté en haute qualité pour voir chaque détail.',
   },
   {
     icon: '✨',
@@ -23,18 +24,18 @@ const features = [
   },
 ]
 
-export default function Features() {
+function Features() {
   return (
-    <section id="features" className="relative py-32 px-6">
+    <section id="features" className="relative py-28 px-6 section-content">
       <div className="max-w-7xl mx-auto">
         <motion.div
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 24 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-20"
+          className="text-center mb-16"
         >
-          <p className="text-gold text-sm uppercase tracking-[0.3em] mb-4">Pourquoi SneakVerse</p>
-          <h2 className="font-display text-6xl md:text-7xl tracking-wide">
+          <p className="text-violet text-sm uppercase tracking-[0.3em] mb-4 font-medium">Pourquoi SneakVerse</p>
+          <h2 className="font-display text-6xl md:text-7xl tracking-wide text-ink">
             L'EXPÉRIENCE <span className="gradient-text">ULTIME</span>
           </h2>
         </motion.div>
@@ -43,17 +44,17 @@ export default function Features() {
           {features.map((feature, index) => (
             <motion.div
               key={feature.title}
-              initial={{ opacity: 0, y: 30 }}
+              initial={{ opacity: 0, y: 24 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ delay: index * 0.1 }}
-              className="glass rounded-2xl p-8 text-center hover:border-gold/20 transition-all duration-500 group"
+              transition={{ delay: index * 0.08 }}
+              className="glass rounded-2xl p-8 text-center hover:glow-violet transition-all duration-400 group"
             >
-              <div className="text-4xl mb-6 group-hover:scale-110 transition-transform duration-300">
+              <div className="text-4xl mb-5 group-hover:scale-110 transition-transform duration-300">
                 {feature.icon}
               </div>
-              <h3 className="font-display text-2xl tracking-wide mb-3">{feature.title}</h3>
-              <p className="text-white/50 text-sm leading-relaxed">{feature.description}</p>
+              <h3 className="font-display text-2xl tracking-wide mb-3 text-ink">{feature.title}</h3>
+              <p className="text-ink-muted text-sm leading-relaxed">{feature.description}</p>
             </motion.div>
           ))}
         </div>
@@ -61,3 +62,5 @@ export default function Features() {
     </section>
   )
 }
+
+export default memo(Features)
