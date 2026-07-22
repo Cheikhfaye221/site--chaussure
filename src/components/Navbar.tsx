@@ -4,8 +4,10 @@ import { brandConfig } from '../data/products'
 
 const links = [
   { href: '#accueil', label: 'Accueil' },
+  { href: '#showcase', label: '3D' },
   { href: '#collection', label: 'Collection' },
-  { href: '#features', label: 'Pourquoi nous' },
+  { href: '#lookbook', label: 'Lookbook' },
+  { href: '#avis', label: 'Avis' },
   { href: '#contact', label: 'Contact' },
 ]
 

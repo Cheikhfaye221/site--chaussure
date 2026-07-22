@@ -1,6 +1,8 @@
 import { memo } from 'react'
 import { motion } from 'framer-motion'
 import type { Product } from '../data/products'
+import { useTilt } from '../hooks/useTilt'
+import { useProductModal } from '../context/ProductModalContext'
 
 interface ProductCardProps {
   product: Product
@@ -8,15 +10,28 @@ interface ProductCardProps {
 }
 
 function ProductCard({ product, index }: ProductCardProps) {
+  const { ref, onMouseMove, onMouseLeave } = useTilt(10)
+  const { open } = useProductModal()
+
   return (
     <motion.article
-      initial={{ opacity: 0, y: 30 }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: 40, rotateX: 10 }}
+      whileInView={{ opacity: 1, y: 0, rotateX: 0 }}
       viewport={{ once: true, margin: '-40px' }}
-      transition={{ duration: 0.5, delay: index * 0.08 }}
+      transition={{ duration: 0.6, delay: index * 0.08, ease: [0.22, 1, 0.36, 1] }}
       className="group relative"
+      style={{ perspective: 1000 }}
     >
-      <div className="glass rounded-2xl overflow-hidden transition-all duration-400 hover:glow-violet hover:border-violet/25">
+      <div
+        ref={ref}
+        onMouseMove={onMouseMove}
+        onMouseLeave={onMouseLeave}
+        className="glass rounded-2xl overflow-hidden transition-shadow duration-400 hover:glow-violet cursor-pointer"
+        onClick={() => open(product)}
+        role="button"
+        tabIndex={0}
+        onKeyDown={(e) => e.key === 'Enter' && open(product)}
+      >
         <div className="relative h-72 bg-gradient-to-b from-violet-pale/50 to-white overflow-hidden">
           <img
             src={product.image}
@@ -27,13 +42,25 @@ function ProductCard({ product, index }: ProductCardProps) {
             draggable={false}
           />
 
-          <div className="absolute inset-0 bg-gradient-to-t from-violet/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
+          <div className="absolute inset-0 bg-gradient-to-t from-violet/15 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-400" />
 
-          <div className="absolute top-4 left-4">
+          <motion.div
+            className="absolute top-4 left-4"
+            whileHover={{ scale: 1.05 }}
+          >
             <span className="px-3 py-1 text-xs font-semibold rounded-full bg-white/90 text-violet border border-violet/20 shadow-sm">
               {product.tag}
             </span>
-          </div>
+          </motion.div>
+
+          <motion.div
+            className="absolute bottom-4 right-4 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            initial={false}
+          >
+            <span className="px-4 py-2 bg-violet text-white text-sm font-semibold rounded-full shadow-lg">
+              Voir détails
+            </span>
+          </motion.div>
         </div>
 
         <div className="p-6 space-y-3">
@@ -44,10 +71,11 @@ function ProductCard({ product, index }: ProductCardProps) {
             </div>
             <div className="flex gap-1.5 pt-1">
               {Object.values(product.colors).slice(0, 3).map((color, i) => (
-                <div
+                <motion.div
                   key={i}
                   className="w-4 h-4 rounded-full border border-violet/15 shadow-sm"
                   style={{ backgroundColor: color }}
+                  whileHover={{ scale: 1.3 }}
                 />
               ))}
             </div>
@@ -56,11 +84,17 @@ function ProductCard({ product, index }: ProductCardProps) {
           <p className="text-sm text-ink-muted leading-relaxed">{product.description}</p>
 
           <div className="flex items-center justify-between pt-2">
-            <span className="font-display text-3xl text-violet">{product.price}€</span>
+            <motion.span
+              className="font-display text-3xl text-violet"
+              whileHover={{ scale: 1.05 }}
+            >
+              {product.price}€
+            </motion.span>
             <a
               href={`https://wa.me/${import.meta.env.VITE_WHATSAPP ?? '33612345678'}?text=Bonjour, je suis intéressé par les ${product.name}`}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={(e) => e.stopPropagation()}
               className="px-5 py-2.5 text-sm font-semibold rounded-full bg-violet text-white hover:bg-violet-dark transition-all duration-300 hover:scale-105"
             >
               Commander
