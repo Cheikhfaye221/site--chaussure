@@ -1,0 +1,80 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-display: "Space Grotesk", sans-serif;
+  --font-body: "Inter", sans-serif;
+}
+
+* {
+  scroll-behavior: smooth;
+}
+
+html,
+body {
+  background-color: #ffffff;
+  color: #1c1330;
+}
+
+body {
+  font-family: var(--font-body);
+  overflow-x: hidden;
+}
+
+/* Sélection de texte violette */
+::selection {
+  background-color: #c4b5fd;
+  color: #4c1d95;
+}
+
+/* Barre de défilement fine et violette */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: #faf8ff;
+}
+::-webkit-scrollbar-thumb {
+  background: #c4b5fd;
+  border-radius: 999px;
+  border: 2px solid #faf8ff;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a78bfa;
+}
+
+/* Curseur personnalisé : on masque le curseur natif sur desktop uniquement */
+@media (hover: hover) and (pointer: fine) {
+  .custom-cursor-active {
+    cursor: none;
+  }
+}
+
+@layer components {
+  /* Carte "verre" translucide avec bordure violette fine */
+  .glass-card {
+    @apply bg-white/70 backdrop-blur-xl border border-violet-200/70 shadow-card;
+  }
+
+  /* Texte en dégradé violet */
+  .text-gradient {
+    @apply bg-gradient-violet bg-clip-text text-transparent;
+  }
+
+  /* Conteneur de page standard */
+  .container-px {
+    @apply px-5 sm:px-8 lg:px-12;
+  }
+
+  .section-y {
+    @apply py-16 sm:py-24;
+  }
+}
+
+@layer utilities {
+  .mask-fade-right {
+    mask-image: linear-gradient(to right, black 85%, transparent 100%);
+  }
+}
