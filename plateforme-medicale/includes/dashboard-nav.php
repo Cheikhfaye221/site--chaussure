@@ -20,11 +20,13 @@ $dashboardNavItems = match ($dashboardNavRole) {
         ['label' => 'Tableau de bord', 'url' => BASE_URL . '/pages/patient/dashboard.php'],
         ['label' => 'Trouver un médecin', 'url' => BASE_URL . '/pages/patient/doctors.php'],
         ['label' => 'Mes rendez-vous', 'url' => BASE_URL . '/pages/patient/appointments.php'],
+        ['label' => 'Mon dossier médical', 'url' => BASE_URL . '/pages/patient/medical-record.php'],
         ['label' => 'Mon profil', 'url' => BASE_URL . '/pages/patient/profile.php'],
     ],
     'doctor' => [
         ['label' => 'Tableau de bord', 'url' => BASE_URL . '/pages/doctor/dashboard.php'],
         ['label' => 'Mes rendez-vous', 'url' => BASE_URL . '/pages/doctor/appointments.php'],
+        ['label' => 'Mes consultations', 'url' => BASE_URL . '/pages/doctor/consultations.php'],
         ['label' => 'Mes disponibilités', 'url' => BASE_URL . '/pages/doctor/availability.php'],
         ['label' => 'Mon profil', 'url' => BASE_URL . '/pages/doctor/profile.php'],
     ],

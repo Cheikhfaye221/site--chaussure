@@ -26,7 +26,7 @@ $stmt->execute(['id' => $userId]);
 $profile = $stmt->fetch() ?: [];
 
 $todayStmt = $pdo->prepare(
-    "SELECT a.id, a.start_time, a.status, a.reason,
+    "SELECT a.id, a.patient_id, a.start_time, a.status, a.reason,
             u.first_name AS patient_first_name, u.last_name AS patient_last_name, u.phone AS patient_phone
      FROM appointments a
      INNER JOIN users u ON u.id = a.patient_id
@@ -96,12 +96,12 @@ require __DIR__ . '/../../includes/dashboard-nav.php';
                 <span class="dashboard-card-cta">Accéder &rarr;</span>
             </a>
 
-            <button type="button" class="dashboard-card dashboard-card-action" data-coming-soon="La liste de vos patients sera bientôt disponible.">
-                <div class="dashboard-card-icon" aria-hidden="true">&#129658;</div>
-                <h2>Mes patients</h2>
-                <p>Retrouvez la liste de vos patients et leur suivi.</p>
-                <span class="badge-soon">Bientôt disponible</span>
-            </button>
+            <a href="<?php echo BASE_URL; ?>/pages/doctor/consultations.php" class="dashboard-card dashboard-card-link">
+                <div class="dashboard-card-icon" aria-hidden="true">&#128218;</div>
+                <h2>Mes consultations</h2>
+                <p>Retrouvez l'historique des consultations que vous avez enregistrées.</p>
+                <span class="dashboard-card-cta">Accéder &rarr;</span>
+            </a>
 
             <a href="<?php echo BASE_URL; ?>/pages/doctor/profile.php" class="dashboard-card dashboard-card-link">
                 <div class="dashboard-card-icon" aria-hidden="true">&#128100;</div>
@@ -135,6 +135,11 @@ require __DIR__ . '/../../includes/dashboard-nav.php';
                                     <li>&#128221; <?php echo e($appointment['reason']); ?></li>
                                 <?php endif; ?>
                             </ul>
+                            <div class="appointment-action-buttons">
+                                <a href="<?php echo BASE_URL; ?>/pages/doctor/patient-record.php?patient_id=<?php echo (int) $appointment['patient_id']; ?>" class="btn btn-outline btn-sm">
+                                    Consulter le dossier patient
+                                </a>
+                            </div>
                         </div>
                     </article>
                 <?php endforeach; ?>

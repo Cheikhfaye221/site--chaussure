@@ -138,6 +138,17 @@ function renderDoctorAppointmentCard(array $appointment, string $csrfToken, stri
                 <p class="appointment-doctor-notes"><strong>Votre note :</strong> <?php echo e($appointment['doctor_notes']); ?></p>
             <?php endif; ?>
 
+            <div class="appointment-action-buttons appointment-medical-links">
+                <a href="<?php echo BASE_URL; ?>/pages/doctor/patient-record.php?patient_id=<?php echo (int) $appointment['patient_id']; ?>" class="btn btn-outline btn-sm">
+                    Consulter le dossier patient
+                </a>
+                <?php if ($appointment['status'] === 'confirmed'): ?>
+                    <a href="<?php echo BASE_URL; ?>/pages/doctor/create-consultation.php?patient_id=<?php echo (int) $appointment['patient_id']; ?>&appointment_id=<?php echo (int) $appointment['id']; ?>" class="btn btn-primary btn-sm">
+                        Commencer une consultation
+                    </a>
+                <?php endif; ?>
+            </div>
+
             <?php if (in_array($appointment['status'], ['pending', 'confirmed'], true)): ?>
                 <form method="post" action="<?php echo BASE_URL; ?>/pages/doctor/appointments.php" class="appointment-action-form">
                     <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">

@@ -118,6 +118,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $pdo->prepare('INSERT INTO patient_profiles (user_id) VALUES (:user_id)')
                         ->execute(['user_id' => $newUserId]);
+
+                    // Un dossier médical vide est créé dès l'inscription :
+                    // le patient pourra le compléter depuis son espace.
+                    $pdo->prepare('INSERT INTO medical_records (patient_id) VALUES (:patient_id)')
+                        ->execute(['patient_id' => $newUserId]);
                 }
 
                 $pdo->commit();

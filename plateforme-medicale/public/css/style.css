@@ -1630,6 +1630,136 @@ h1, h2, h3, h4 {
     background-color: var(--color-primary-light);
 }
 
+/* ---------- Dossier médical (onglets) ---------- */
+.medical-allergy-banner {
+    font-weight: 700;
+}
+
+.medical-tabs-nav {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 4px;
+}
+
+.medical-tabs-nav button {
+    background: transparent;
+    border: none;
+    padding: 10px 18px;
+    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--color-text-light);
+    cursor: pointer;
+    transition: var(--transition);
+    font-family: inherit;
+}
+
+.medical-tabs-nav button:hover {
+    color: var(--color-primary);
+}
+
+.medical-tabs-nav button.is-active {
+    color: var(--color-primary-dark);
+    background-color: var(--color-primary-light);
+}
+
+.medical-tab-panel {
+    display: none;
+}
+
+.medical-tab-panel.is-active {
+    display: block;
+}
+
+.medical-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.medical-summary-card {
+    background-color: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 18px 20px;
+    box-shadow: var(--shadow-sm);
+}
+
+.medical-summary-label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+    margin-bottom: 6px;
+}
+
+.medical-summary-card strong {
+    font-size: 1rem;
+    word-break: break-word;
+}
+
+/* ---------- Documents médicaux ---------- */
+.document-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.document-card {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background-color: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 16px 20px;
+    box-shadow: var(--shadow-sm);
+    flex-wrap: wrap;
+}
+
+.document-card-icon {
+    font-size: 1.8rem;
+    flex-shrink: 0;
+}
+
+.document-card-info {
+    flex: 1;
+    min-width: 160px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.document-card-info span {
+    font-size: 0.82rem;
+    color: var(--color-text-light);
+}
+
+.document-card-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.document-card-actions .btn {
+    width: auto;
+}
+
+/* ---------- Divers (consultations / rendez-vous liés au dossier) ---------- */
+.consultations-search-form {
+    grid-template-columns: 2fr 1fr;
+}
+
+.appointment-medical-links {
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border);
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
     .cards-grid {
@@ -1758,9 +1888,31 @@ h1, h2, h3, h4 {
         left: 12px;
         width: auto;
     }
+
+    .medical-summary-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .consultations-search-form {
+        grid-template-columns: 1fr;
+    }
 }
 
 @media (max-width: 560px) {
+    .document-card {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+    }
+
+    .document-card-actions {
+        width: 100%;
+    }
+
+    .document-card-actions .btn {
+        flex: 1;
+    }
+
     .cards-grid {
         grid-template-columns: 1fr;
     }

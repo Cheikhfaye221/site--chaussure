@@ -23,6 +23,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initAvailabilityDurationToggle();
     initAvailabilityDayHighlight();
     initBookingForm();
+    initMedicalTabs();
 });
 
 /**
@@ -51,9 +52,13 @@ function initMobileNav() {
 
 /**
  * Masque automatiquement les messages flash après quelques secondes.
+ * Les avertissements médicaux persistants (ex. bannière d'allergie) ne
+ * sont volontairement jamais masqués automatiquement : ils doivent
+ * rester visibles en permanence, quelle que soit la durée de consultation
+ * de la page.
  */
 function initAutoHideAlerts() {
-    const alerts = document.querySelectorAll('.alert');
+    const alerts = document.querySelectorAll('.alert:not(.medical-allergy-banner)');
 
     alerts.forEach(function (alert) {
         setTimeout(function () {
@@ -459,6 +464,31 @@ function initBookingForm() {
     }
 
     loadSlots();
+}
+
+/**
+ * Gère les onglets du dossier médical (Résumé / Consultations /
+ * Antécédents / Allergies / Documents) sans rechargement de page.
+ * Fonctionne indépendamment sur chaque bloc .medical-tabs présent.
+ */
+function initMedicalTabs() {
+    document.querySelectorAll('.medical-tabs').forEach(function (tabsContainer) {
+        const buttons = tabsContainer.querySelectorAll('.medical-tabs-nav button[data-tab]');
+        const panels = tabsContainer.querySelectorAll('.medical-tab-panel[data-tab-panel]');
+
+        buttons.forEach(function (button) {
+            button.addEventListener('click', function () {
+                const target = button.getAttribute('data-tab');
+
+                buttons.forEach(function (btn) {
+                    btn.classList.toggle('is-active', btn === button);
+                });
+                panels.forEach(function (panel) {
+                    panel.classList.toggle('is-active', panel.getAttribute('data-tab-panel') === target);
+                });
+            });
+        });
+    });
 }
 
 /**

@@ -1,0 +1,11 @@
+# Ce dossier contient des fichiers médicaux confidentiels. Il ne doit
+# JAMAIS être accessible directement via le navigateur : tout accès aux
+# documents doit obligatoirement passer par pages/medical/download-document.php,
+# qui vérifie les autorisations avant de servir le fichier.
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>

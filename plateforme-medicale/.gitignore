@@ -8,3 +8,8 @@
 # .htaccess, qui reste, lui, suivi par Git.
 public/assets/uploads/profiles/*
 !public/assets/uploads/profiles/.htaccess
+
+# Documents médicaux envoyés par les utilisateurs (données sensibles,
+# jamais versionnées). Le dossier est conservé grâce à .htaccess.
+storage/medical_documents/*
+!storage/medical_documents/.htaccess
