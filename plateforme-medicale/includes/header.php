@@ -8,9 +8,18 @@ if (!defined('APP_RUNNING')) {
 }
 
 start_session_if_needed();
+attemptRememberMeLogin(getPDOConnection());
 
-$pageTitle   = $pageTitle ?? 'Accueil';
-$currentUser = $_SESSION['user_first_name'] ?? null;
+$pageTitle = $pageTitle ?? 'Accueil';
+$userIsLoggedIn = isLoggedIn();
+$currentUserFirstName = $_SESSION['user_first_name'] ?? null;
+$currentUserRole = $_SESSION['user_role'] ?? null;
+
+$roleLabels = [
+    'patient' => 'Patient',
+    'doctor'  => 'Médecin',
+    'admin'   => 'Administrateur',
+];
 ?>
 <!DOCTYPE html>
 <html lang="fr">
@@ -42,8 +51,13 @@ $currentUser = $_SESSION['user_first_name'] ?? null;
                     <li><a href="<?php echo BASE_URL; ?>/public/index.php#contact">Contact</a></li>
                 </ul>
                 <div class="nav-actions">
-                    <?php if (is_logged_in()): ?>
-                        <span class="nav-user">Bonjour, <?php echo e($currentUser); ?></span>
+                    <?php if ($userIsLoggedIn): ?>
+                        <span class="nav-user">
+                            Bonjour, <?php echo e($currentUserFirstName); ?>
+                            <span class="nav-role-badge"><?php echo e($roleLabels[$currentUserRole] ?? ''); ?></span>
+                        </span>
+                        <a href="<?php echo getDashboardUrlForRole($currentUserRole); ?>" class="btn btn-outline">Mon espace</a>
+                        <a href="<?php echo BASE_URL; ?>/pages/logout.php" class="btn btn-primary">Déconnexion</a>
                     <?php else: ?>
                         <a href="<?php echo BASE_URL; ?>/pages/login.php" class="btn btn-outline">Se connecter</a>
                         <a href="<?php echo BASE_URL; ?>/pages/register.php" class="btn btn-primary">S'inscrire</a>

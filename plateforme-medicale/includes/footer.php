@@ -21,8 +21,13 @@ if (!defined('APP_RUNNING')) {
                 <h3>Liens utiles</h3>
                 <ul>
                     <li><a href="<?php echo BASE_URL; ?>/public/index.php">Accueil</a></li>
-                    <li><a href="<?php echo BASE_URL; ?>/pages/login.php">Se connecter</a></li>
-                    <li><a href="<?php echo BASE_URL; ?>/pages/register.php">Créer un compte</a></li>
+                    <?php if (!empty($userIsLoggedIn)): ?>
+                        <li><a href="<?php echo getDashboardUrlForRole($currentUserRole ?? null); ?>">Mon espace</a></li>
+                        <li><a href="<?php echo BASE_URL; ?>/pages/logout.php">Déconnexion</a></li>
+                    <?php else: ?>
+                        <li><a href="<?php echo BASE_URL; ?>/pages/login.php">Se connecter</a></li>
+                        <li><a href="<?php echo BASE_URL; ?>/pages/register.php">Créer un compte</a></li>
+                    <?php endif; ?>
                 </ul>
             </div>
 

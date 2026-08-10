@@ -9,8 +9,11 @@ require_once __DIR__ . '/../includes/functions.php';
 
 start_session_if_needed();
 
-if (is_logged_in()) {
-    redirect_to(BASE_URL . '/public/index.php');
+$pdo = getPDOConnection();
+attemptRememberMeLogin($pdo);
+
+if (isLoggedIn()) {
+    redirect(getDashboardUrlForRole(currentUserRole()));
 }
 
 $pageTitle = 'Connexion';
@@ -19,12 +22,13 @@ $oldEmail = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!verify_csrf_token($_POST['csrf_token'] ?? null)) {
-        $errors[] = 'Session invalide. Veuillez réessayer.';
+        $errors[] = 'Session invalide. Veuillez recharger la page et réessayer.';
     }
 
-    $email    = strtolower(clean_input((string) ($_POST['email'] ?? '')));
-    $password = (string) ($_POST['password'] ?? '');
-    $oldEmail = $email;
+    $email      = strtolower(clean_input((string) ($_POST['email'] ?? '')));
+    $password   = (string) ($_POST['password'] ?? '');
+    $rememberMe = isset($_POST['remember_me']);
+    $oldEmail   = $email;
 
     if ($email === '' || !is_valid_email($email)) {
         $errors[] = 'Veuillez saisir une adresse e-mail valide.';
@@ -35,8 +39,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        $pdo = getPDOConnection();
-
         $stmt = $pdo->prepare(
             'SELECT id, first_name, last_name, email, password, role
              FROM users WHERE email = :email LIMIT 1'
@@ -44,17 +46,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->execute(['email' => $email]);
         $user = $stmt->fetch();
 
+        // Le rôle utilisé après connexion provient uniquement de cette
+        // ligne issue de la base de données : il n'est jamais lu depuis
+        // le formulaire envoyé par le navigateur.
         if ($user === false || !password_verify($password, $user['password'])) {
             $errors[] = 'Adresse e-mail ou mot de passe incorrect.';
         } else {
-            session_regenerate_id(true);
-            $_SESSION['user_id']         = $user['id'];
-            $_SESSION['user_first_name'] = $user['first_name'];
-            $_SESSION['user_last_name']  = $user['last_name'];
-            $_SESSION['user_role']       = $user['role'];
+            logUserIn($user);
+
+            if ($rememberMe) {
+                issueRememberMeToken($pdo, (int) $user['id']);
+            }
 
             set_flash_message('success', 'Bienvenue, ' . $user['first_name'] . ' !');
-            redirect_to(BASE_URL . '/public/index.php');
+            redirect(getDashboardUrlForRole($user['role']));
         }
     }
 }
@@ -79,17 +84,27 @@ require __DIR__ . '/../includes/header.php';
                 </div>
             <?php endif; ?>
 
-            <form method="post" action="<?php echo BASE_URL; ?>/pages/login.php" class="auth-form" novalidate>
+            <form method="post" action="<?php echo BASE_URL; ?>/pages/login.php" class="auth-form" id="loginForm" novalidate>
                 <input type="hidden" name="csrf_token" value="<?php echo e($csrfToken); ?>">
 
                 <div class="form-group">
                     <label for="email">Adresse e-mail</label>
-                    <input type="email" id="email" name="email" value="<?php echo e($oldEmail); ?>" required autofocus>
+                    <input type="email" id="email" name="email" value="<?php echo e($oldEmail); ?>" required autofocus autocomplete="email">
+                    <span class="field-error" data-error-for="email"></span>
                 </div>
 
                 <div class="form-group">
                     <label for="password">Mot de passe</label>
-                    <input type="password" id="password" name="password" required>
+                    <input type="password" id="password" name="password" required autocomplete="current-password">
+                    <span class="field-error" data-error-for="password"></span>
+                </div>
+
+                <div class="form-options">
+                    <label class="checkbox-label">
+                        <input type="checkbox" name="remember_me" value="1">
+                        <span>Se souvenir de moi</span>
+                    </label>
+                    <a href="<?php echo BASE_URL; ?>/pages/forgot-password.php" class="forgot-link">Mot de passe oublié ?</a>
                 </div>
 
                 <button type="submit" class="btn btn-primary btn-block">Se connecter</button>

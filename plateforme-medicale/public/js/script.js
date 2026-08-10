@@ -1,12 +1,21 @@
 /**
- * MediCare Sénégal — Scripts front-end (Étape 1)
- * Interactions simples : menu de navigation responsive et fermeture
- * automatique des messages d'alerte.
+ * MediCare Sénégal — Scripts front-end (Étape 2)
+ * Interactions simples : menu de navigation responsive, fermeture
+ * automatique des messages d'alerte, sélection du type de compte et
+ * validation des formulaires de connexion/inscription côté client.
+ *
+ * IMPORTANT : cette validation est uniquement là pour améliorer
+ * l'expérience utilisateur. La sécurité et la validité des données
+ * sont toujours vérifiées côté serveur (PHP), qui reste la seule
+ * source de vérité.
  */
 
 document.addEventListener('DOMContentLoaded', function () {
     initMobileNav();
     initAutoHideAlerts();
+    initRoleOptions();
+    initRegisterFormValidation();
+    initLoginFormValidation();
 });
 
 /**
@@ -47,5 +56,158 @@ function initAutoHideAlerts() {
                 alert.remove();
             }, 400);
         }, 6000);
+    });
+}
+
+/**
+ * Rend cliquables les cartes de sélection du type de compte (patient /
+ * médecin) sur le formulaire d'inscription, en gardant les boutons
+ * radio natifs pour l'accessibilité.
+ */
+function initRoleOptions() {
+    const roleOptions = document.querySelectorAll('.role-option');
+
+    if (roleOptions.length === 0) {
+        return;
+    }
+
+    roleOptions.forEach(function (option) {
+        const input = option.querySelector('input[type="radio"]');
+
+        if (!input) {
+            return;
+        }
+
+        input.addEventListener('change', function () {
+            roleOptions.forEach(function (other) {
+                other.classList.toggle('is-selected', other === option);
+            });
+        });
+    });
+}
+
+/**
+ * Affiche un message d'erreur sous un champ de formulaire.
+ */
+function setFieldError(form, fieldName, message) {
+    const input = form.querySelector('[name="' + fieldName + '"]');
+    const errorEl = form.querySelector('[data-error-for="' + fieldName + '"]');
+
+    if (input) {
+        input.classList.toggle('input-error', Boolean(message));
+    }
+
+    if (errorEl) {
+        errorEl.textContent = message || '';
+    }
+}
+
+function clearFieldErrors(form) {
+    form.querySelectorAll('.field-error').forEach(function (el) {
+        el.textContent = '';
+    });
+    form.querySelectorAll('.input-error').forEach(function (el) {
+        el.classList.remove('input-error');
+    });
+}
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+const SENEGAL_PHONE_PATTERN = /^(?:\+221|00221)?(?:33|7[0-8])\d{7}$/;
+
+function isPasswordStrongEnough(password) {
+    return password.length >= 8 && /[A-Za-z]/.test(password) && /[0-9]/.test(password);
+}
+
+/**
+ * Validation côté client du formulaire d'inscription (en complément de
+ * la validation côté serveur, qui reste obligatoire).
+ */
+function initRegisterFormValidation() {
+    const form = document.getElementById('registerForm');
+
+    if (!form) {
+        return;
+    }
+
+    form.addEventListener('submit', function (event) {
+        clearFieldErrors(form);
+
+        let isValid = true;
+        const data = new FormData(form);
+
+        const firstName = (data.get('first_name') || '').toString().trim();
+        const lastName = (data.get('last_name') || '').toString().trim();
+        const email = (data.get('email') || '').toString().trim();
+        const phone = (data.get('phone') || '').toString().replace(/[\s.-]/g, '');
+        const password = (data.get('password') || '').toString();
+        const passwordConfirm = (data.get('password_confirm') || '').toString();
+
+        if (firstName.length < 2) {
+            setFieldError(form, 'first_name', 'Veuillez saisir un prénom valide.');
+            isValid = false;
+        }
+
+        if (lastName.length < 2) {
+            setFieldError(form, 'last_name', 'Veuillez saisir un nom valide.');
+            isValid = false;
+        }
+
+        if (!EMAIL_PATTERN.test(email)) {
+            setFieldError(form, 'email', 'Veuillez saisir une adresse e-mail valide.');
+            isValid = false;
+        }
+
+        if (!SENEGAL_PHONE_PATTERN.test(phone)) {
+            setFieldError(form, 'phone', 'Veuillez saisir un numéro de téléphone sénégalais valide.');
+            isValid = false;
+        }
+
+        if (!isPasswordStrongEnough(password)) {
+            setFieldError(form, 'password', 'Le mot de passe doit contenir 8 caractères minimum, une lettre et un chiffre.');
+            isValid = false;
+        }
+
+        if (password !== passwordConfirm) {
+            setFieldError(form, 'password_confirm', 'Les mots de passe ne correspondent pas.');
+            isValid = false;
+        }
+
+        if (!isValid) {
+            event.preventDefault();
+        }
+    });
+}
+
+/**
+ * Validation côté client du formulaire de connexion.
+ */
+function initLoginFormValidation() {
+    const form = document.getElementById('loginForm');
+
+    if (!form) {
+        return;
+    }
+
+    form.addEventListener('submit', function (event) {
+        clearFieldErrors(form);
+
+        let isValid = true;
+        const data = new FormData(form);
+        const email = (data.get('email') || '').toString().trim();
+        const password = (data.get('password') || '').toString();
+
+        if (!EMAIL_PATTERN.test(email)) {
+            setFieldError(form, 'email', 'Veuillez saisir une adresse e-mail valide.');
+            isValid = false;
+        }
+
+        if (password.length === 0) {
+            setFieldError(form, 'password', 'Veuillez saisir votre mot de passe.');
+            isValid = false;
+        }
+
+        if (!isValid) {
+            event.preventDefault();
+        }
     });
 }

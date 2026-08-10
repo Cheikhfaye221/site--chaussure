@@ -10,6 +10,11 @@ require_once __DIR__ . '/../includes/functions.php';
 $pageTitle = 'Accueil';
 
 require __DIR__ . '/../includes/header.php';
+
+$userIsLoggedIn = isLoggedIn();
+$primaryCtaUrl = $userIsLoggedIn
+    ? getDashboardUrlForRole(currentUserRole())
+    : BASE_URL . '/pages/login.php';
 ?>
 <section class="hero" id="accueil">
     <div class="container hero-inner">
@@ -22,12 +27,18 @@ require __DIR__ . '/../includes/header.php';
                 et plus sûr.
             </p>
             <div class="hero-actions">
-                <a href="<?php echo BASE_URL; ?>/pages/login.php" class="btn btn-primary btn-lg">
+                <a href="<?php echo $primaryCtaUrl; ?>" class="btn btn-primary btn-lg">
                     Prendre rendez-vous
                 </a>
-                <a href="<?php echo BASE_URL; ?>/pages/login.php" class="btn btn-outline btn-lg">
-                    Se connecter
-                </a>
+                <?php if ($userIsLoggedIn): ?>
+                    <a href="<?php echo getDashboardUrlForRole(currentUserRole()); ?>" class="btn btn-outline btn-lg">
+                        Mon espace
+                    </a>
+                <?php else: ?>
+                    <a href="<?php echo BASE_URL; ?>/pages/login.php" class="btn btn-outline btn-lg">
+                        Se connecter
+                    </a>
+                <?php endif; ?>
             </div>
         </div>
     </div>
