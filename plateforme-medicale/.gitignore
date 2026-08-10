@@ -2,3 +2,9 @@
 *.log
 .vscode/
 .idea/
+
+# Photos de profil envoyées par les utilisateurs (générées à l'exécution,
+# ne doivent pas être versionnées). Le dossier est conservé grâce à
+# .htaccess, qui reste, lui, suivi par Git.
+public/assets/uploads/profiles/*
+!public/assets/uploads/profiles/.htaccess

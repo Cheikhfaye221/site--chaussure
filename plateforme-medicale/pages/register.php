@@ -88,22 +88,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else {
             $hashedPassword = password_hash($password, PASSWORD_DEFAULT);
 
-            $insertStmt = $pdo->prepare(
-                'INSERT INTO users (first_name, last_name, email, phone, password, role)
-                 VALUES (:first_name, :last_name, :email, :phone, :password, :role)'
-            );
+            // La création du compte et de sa ligne de profil (patient ou
+            // médecin) doit réussir intégralement ou pas du tout.
+            $pdo->beginTransaction();
 
-            $insertStmt->execute([
-                'first_name' => $firstName,
-                'last_name'  => $lastName,
-                'email'      => $email,
-                'phone'      => $phone,
-                'password'   => $hashedPassword,
-                'role'       => $role,
-            ]);
+            try {
+                $insertStmt = $pdo->prepare(
+                    'INSERT INTO users (first_name, last_name, email, phone, password, role)
+                     VALUES (:first_name, :last_name, :email, :phone, :password, :role)'
+                );
 
-            set_flash_message('success', 'Votre compte a été créé avec succès. Vous pouvez maintenant vous connecter.');
-            redirect(BASE_URL . '/pages/login.php');
+                $insertStmt->execute([
+                    'first_name' => $firstName,
+                    'last_name'  => $lastName,
+                    'email'      => $email,
+                    'phone'      => $phone,
+                    'password'   => $hashedPassword,
+                    'role'       => $role,
+                ]);
+
+                $newUserId = (int) $pdo->lastInsertId();
+
+                // Un médecin nouvellement inscrit démarre toujours avec un
+                // statut de vérification "pending" (valeur par défaut de la
+                // colonne) : il ne peut jamais se déclarer lui-même vérifié.
+                if ($role === 'doctor') {
+                    $pdo->prepare('INSERT INTO doctor_profiles (user_id) VALUES (:user_id)')
+                        ->execute(['user_id' => $newUserId]);
+                } else {
+                    $pdo->prepare('INSERT INTO patient_profiles (user_id) VALUES (:user_id)')
+                        ->execute(['user_id' => $newUserId]);
+                }
+
+                $pdo->commit();
+
+                set_flash_message('success', 'Votre compte a été créé avec succès. Vous pouvez maintenant vous connecter.');
+                redirect(BASE_URL . '/pages/login.php');
+            } catch (Throwable $exception) {
+                $pdo->rollBack();
+                error_log('[Register] Échec de création de compte : ' . $exception->getMessage());
+                $errors[] = 'Une erreur est survenue lors de la création de votre compte. Veuillez réessayer.';
+            }
         }
     }
 }

@@ -155,6 +155,19 @@ function currentUserRole(): ?string
 }
 
 /**
+ * Retourne l'identifiant de l'utilisateur connecté, ou null si non
+ * connecté. À utiliser systématiquement comme référence de "propriété"
+ * d'une ressource (profil...) : on ne fait jamais confiance à un
+ * identifiant fourni par le formulaire ou l'URL.
+ */
+function currentUserId(): ?int
+{
+    start_session_if_needed();
+
+    return isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
+}
+
+/**
  * Retourne l'URL du tableau de bord correspondant à un rôle donné.
  */
 function getDashboardUrlForRole(?string $role): string
@@ -358,6 +371,139 @@ function attemptRememberMeLogin(PDO $pdo): bool
     issueRememberMeToken($pdo, (int) $token['user_id']);
 
     return true;
+}
+
+/* =====================================================================
+ * PHOTOS DE PROFIL (upload sécurisé)
+ * ================================================================== */
+
+// Taille maximale acceptée pour une photo de profil (2 Mo).
+const PROFILE_PHOTO_MAX_SIZE = 2 * 1024 * 1024;
+
+// Types MIME réels autorisés (détectés côté serveur, jamais déduits du
+// nom de fichier ni du type déclaré par le navigateur) et l'extension
+// de fichier associée.
+const PROFILE_PHOTO_ALLOWED_TYPES = [
+    'image/jpeg' => 'jpg',
+    'image/png'  => 'png',
+    'image/webp' => 'webp',
+];
+
+/**
+ * Retourne le chemin absolu du dossier de stockage des photos de
+ * profil, en le créant si nécessaire.
+ */
+function profile_uploads_directory(): string
+{
+    $dir = dirname(__DIR__) . '/public/assets/uploads/profiles';
+
+    if (!is_dir($dir)) {
+        mkdir($dir, 0755, true);
+    }
+
+    return $dir;
+}
+
+/**
+ * Retourne l'URL publique d'une photo de profil, ou l'avatar par défaut
+ * si aucune photo n'est disponible.
+ */
+function profile_photo_url(?string $filename): string
+{
+    if ($filename === null || $filename === '') {
+        return BASE_URL . '/public/assets/images/default-avatar.svg';
+    }
+
+    return BASE_URL . '/public/assets/uploads/profiles/' . rawurlencode($filename);
+}
+
+/**
+ * Traite l'upload sécurisé d'une photo de profil envoyée via un champ
+ * de formulaire <input type="file">.
+ *
+ * Sécurité appliquée :
+ * - le type MIME réel du fichier est vérifié à partir de son contenu
+ *   (jamais à partir de l'extension ou du type déclaré par le navigateur) ;
+ * - seuls JPG, JPEG, PNG et WEBP sont acceptés ;
+ * - la taille est limitée ;
+ * - le fichier est confirmé comme étant une image valide (getimagesize) ;
+ * - un nom de fichier totalement nouveau et aléatoire est généré :
+ *   le nom fourni par l'utilisateur n'est jamais réutilisé.
+ *
+ * @param array         $file   Élément de $_FILES correspondant au champ.
+ * @param array<string> $errors Tableau d'erreurs (passé par référence),
+ *                              complété en français en cas de problème.
+ *
+ * @return string|null Le nom de fichier généré, ou null si aucun
+ *                      fichier n'a été envoyé ou en cas d'erreur.
+ */
+function handle_profile_photo_upload(array $file, array &$errors): ?string
+{
+    if (!isset($file['error']) || $file['error'] === UPLOAD_ERR_NO_FILE) {
+        return null;
+    }
+
+    if ($file['error'] !== UPLOAD_ERR_OK) {
+        $errors[] = "Une erreur est survenue lors de l'envoi de la photo. Veuillez réessayer.";
+        return null;
+    }
+
+    if (!is_uploaded_file($file['tmp_name'])) {
+        $errors[] = "Une erreur est survenue lors de l'envoi de la photo. Veuillez réessayer.";
+        return null;
+    }
+
+    if ($file['size'] <= 0 || $file['size'] > PROFILE_PHOTO_MAX_SIZE) {
+        $errors[] = 'La photo de profil ne doit pas dépasser 2 Mo.';
+        return null;
+    }
+
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mimeType = $finfo !== false ? finfo_file($finfo, $file['tmp_name']) : false;
+    if ($finfo !== false) {
+        finfo_close($finfo);
+    }
+
+    if ($mimeType === false || !isset(PROFILE_PHOTO_ALLOWED_TYPES[$mimeType])) {
+        $errors[] = 'Formats acceptés pour la photo de profil : JPG, JPEG, PNG ou WEBP uniquement.';
+        return null;
+    }
+
+    if (@getimagesize($file['tmp_name']) === false) {
+        $errors[] = "Le fichier envoyé ne semble pas être une image valide.";
+        return null;
+    }
+
+    $extension = PROFILE_PHOTO_ALLOWED_TYPES[$mimeType];
+    $filename = bin2hex(random_bytes(16)) . '.' . $extension;
+    $destination = profile_uploads_directory() . '/' . $filename;
+
+    if (!move_uploaded_file($file['tmp_name'], $destination)) {
+        $errors[] = "Une erreur est survenue lors de l'enregistrement de la photo.";
+        return null;
+    }
+
+    chmod($destination, 0644);
+
+    return $filename;
+}
+
+/**
+ * Supprime une ancienne photo de profil du disque (utilisé lorsqu'une
+ * nouvelle photo la remplace). N'accepte qu'un simple nom de fichier
+ * (jamais un chemin) et reste cantonné au dossier des photos de profil.
+ */
+function delete_profile_photo(?string $filename): void
+{
+    if ($filename === null || $filename === '') {
+        return;
+    }
+
+    $path = profile_uploads_directory() . '/' . basename($filename);
+
+    if (is_file($path)) {
+        @unlink($path);
+    }
 }
 
 /* =====================================================================

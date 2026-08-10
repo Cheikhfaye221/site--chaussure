@@ -16,6 +16,8 @@ document.addEventListener('DOMContentLoaded', function () {
     initRoleOptions();
     initRegisterFormValidation();
     initLoginFormValidation();
+    initComingSoonButtons();
+    initPhotoPreview();
 });
 
 /**
@@ -56,6 +58,84 @@ function initAutoHideAlerts() {
                 alert.remove();
             }, 400);
         }, 6000);
+    });
+}
+
+/**
+ * Affiche un court message temporaire (toast) en bas de l'écran, par
+ * exemple pour indiquer qu'une fonctionnalité arrive bientôt.
+ */
+function showToast(message) {
+    let container = document.getElementById('toastContainer');
+
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'toastContainer';
+        container.className = 'toast-container';
+        document.body.appendChild(container);
+    }
+
+    const toast = document.createElement('div');
+    toast.className = 'alert alert-info';
+    toast.textContent = message;
+    container.appendChild(toast);
+
+    setTimeout(function () {
+        toast.style.transition = 'opacity 0.4s ease';
+        toast.style.opacity = '0';
+        setTimeout(function () {
+            toast.remove();
+        }, 400);
+    }, 4000);
+}
+
+/**
+ * Affiche un message "Bientôt disponible" pour les fonctionnalités qui
+ * ne sont pas encore développées (rendez-vous, recherche de médecin...).
+ */
+function initComingSoonButtons() {
+    document.querySelectorAll('[data-coming-soon]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            showToast(button.getAttribute('data-coming-soon') || 'Cette fonctionnalité sera bientôt disponible.');
+        });
+    });
+}
+
+/**
+ * Affiche un aperçu immédiat de la photo de profil sélectionnée, avant
+ * envoi du formulaire. La validation réelle (type, taille) reste
+ * effectuée côté serveur : cet aperçu est un confort visuel uniquement.
+ */
+function initPhotoPreview() {
+    document.querySelectorAll('input[type="file"][data-preview-target]').forEach(function (input) {
+        input.addEventListener('change', function () {
+            const target = document.getElementById(input.getAttribute('data-preview-target'));
+
+            if (!target || !input.files || !input.files[0]) {
+                return;
+            }
+
+            const file = input.files[0];
+            const allowedTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+            if (!allowedTypes.includes(file.type)) {
+                showToast('Formats acceptés pour la photo : JPG, PNG ou WEBP uniquement.');
+                input.value = '';
+                return;
+            }
+
+            if (file.size > 2 * 1024 * 1024) {
+                showToast('La photo ne doit pas dépasser 2 Mo.');
+                input.value = '';
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = function (loadEvent) {
+                target.src = loadEvent.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
     });
 }
 

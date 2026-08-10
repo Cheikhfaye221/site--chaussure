@@ -1,0 +1,51 @@
+<?php
+
+declare(strict_types=1);
+
+if (!defined('APP_RUNNING')) {
+    http_response_code(403);
+    exit('Accès direct interdit.');
+}
+
+/**
+ * Navigation secondaire commune aux espaces patient, médecin et
+ * administrateur. Les liens affichés dépendent uniquement du rôle
+ * de l'utilisateur connecté (jamais d'une donnée du formulaire/URL).
+ */
+
+$dashboardNavRole = currentUserRole();
+
+$dashboardNavItems = match ($dashboardNavRole) {
+    'patient' => [
+        ['label' => 'Tableau de bord', 'url' => BASE_URL . '/pages/patient/dashboard.php'],
+        ['label' => 'Mon profil', 'url' => BASE_URL . '/pages/patient/profile.php'],
+    ],
+    'doctor' => [
+        ['label' => 'Tableau de bord', 'url' => BASE_URL . '/pages/doctor/dashboard.php'],
+        ['label' => 'Mon profil', 'url' => BASE_URL . '/pages/doctor/profile.php'],
+    ],
+    'admin' => [
+        ['label' => 'Tableau de bord', 'url' => BASE_URL . '/pages/admin/dashboard.php'],
+        ['label' => 'Médecins', 'url' => BASE_URL . '/pages/admin/doctors.php'],
+    ],
+    default => [],
+};
+
+$dashboardNavCurrentFile = basename(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '');
+?>
+<?php if (!empty($dashboardNavItems)): ?>
+<nav class="dashboard-subnav" aria-label="Navigation de l'espace">
+    <div class="container">
+        <ul>
+            <?php foreach ($dashboardNavItems as $item): ?>
+                <li>
+                    <a
+                        href="<?php echo e($item['url']); ?>"
+                        class="<?php echo basename($item['url']) === $dashboardNavCurrentFile ? 'is-active' : ''; ?>"
+                    ><?php echo e($item['label']); ?></a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </div>
+</nav>
+<?php endif; ?>

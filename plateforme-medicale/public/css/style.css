@@ -679,6 +679,354 @@ h1, h2, h3, h4 {
     font-weight: 700;
 }
 
+.dashboard-card-action {
+    text-align: left;
+    font-family: inherit;
+    width: 100%;
+    cursor: pointer;
+}
+
+.dashboard-card-link {
+    display: block;
+    cursor: pointer;
+}
+
+.dashboard-card-cta {
+    display: inline-block;
+    font-weight: 700;
+    color: var(--color-primary);
+    font-size: 0.9rem;
+}
+
+/* ---------- Navigation secondaire des espaces (dashboard-subnav) ---------- */
+.dashboard-subnav {
+    background-color: #ffffff;
+    border-bottom: 1px solid var(--color-border);
+    position: sticky;
+    top: 76px;
+    z-index: 90;
+}
+
+.dashboard-subnav ul {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 10px 0;
+}
+
+.dashboard-subnav a {
+    display: inline-block;
+    padding: 8px 16px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-text-light);
+    white-space: nowrap;
+    transition: var(--transition);
+}
+
+.dashboard-subnav a:hover {
+    background-color: var(--color-bg-alt);
+    color: var(--color-text);
+}
+
+.dashboard-subnav a.is-active {
+    background-color: var(--color-primary-light);
+    color: var(--color-primary-dark);
+}
+
+/* ---------- Badges de statut génériques ---------- */
+.badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+}
+
+.badge-success {
+    background-color: var(--color-success-bg);
+    color: var(--color-success-text);
+}
+
+.badge-warning {
+    background-color: #fef3c7;
+    color: #92400e;
+}
+
+.badge-danger {
+    background-color: var(--color-error-bg);
+    color: var(--color-error-text);
+}
+
+.badge-neutral {
+    background-color: var(--color-bg-alt);
+    color: var(--color-text-light);
+}
+
+/* ---------- Photo de profil / avatar ---------- */
+.profile-avatar {
+    width: 96px;
+    height: 96px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 3px solid #ffffff;
+    box-shadow: var(--shadow-sm);
+    background-color: var(--color-primary-light);
+    flex-shrink: 0;
+}
+
+.profile-avatar-sm {
+    width: 56px;
+    height: 56px;
+}
+
+/* ---------- Carte résumé de profil (dashboards) ---------- */
+.profile-summary-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background-color: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 32px;
+}
+
+.profile-summary-info h2 {
+    font-size: 1.2rem;
+    margin-bottom: 8px;
+}
+
+.profile-contact-list li {
+    color: var(--color-text-light);
+    font-size: 0.92rem;
+    margin-bottom: 4px;
+}
+
+/* ---------- Page de profil (patient / médecin) ---------- */
+.profile-page {
+    padding: 56px 0 90px;
+    background-color: var(--color-bg-alt);
+    min-height: calc(100vh - 76px);
+}
+
+.profile-header-card {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    background-color: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 32px;
+    box-shadow: var(--shadow-sm);
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+}
+
+.profile-header-info h1 {
+    font-size: 1.4rem;
+    margin-bottom: 6px;
+}
+
+.profile-role-badge {
+    display: inline-block;
+    color: var(--color-primary);
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+    margin-bottom: 10px;
+}
+
+.profile-status-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+}
+
+.profile-edit-panel {
+    background-color: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 24px 32px;
+    box-shadow: var(--shadow-sm);
+}
+
+.profile-edit-panel summary {
+    list-style: none;
+    width: fit-content;
+}
+
+.profile-edit-panel summary::-webkit-details-marker {
+    display: none;
+}
+
+.profile-edit-panel[open] summary {
+    margin-bottom: 24px;
+}
+
+.profile-form-section-title {
+    font-size: 1rem;
+    margin: 28px 0 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--color-border);
+    color: var(--color-primary-dark);
+}
+
+.profile-form-section-title:first-of-type {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+}
+
+.profile-form textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-family: inherit;
+    resize: vertical;
+    transition: var(--transition);
+}
+
+.profile-form textarea:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-primary-light);
+}
+
+.profile-form select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: 0.95rem;
+    font-family: inherit;
+    background-color: #fff;
+}
+
+.photo-upload-group {
+    margin-bottom: 26px;
+}
+
+.photo-upload-row {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.photo-preview {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--color-border);
+}
+
+/* ---------- Grille de cartes administration des médecins ---------- */
+.doctor-admin-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 24px;
+}
+
+.doctor-admin-card {
+    background-color: #ffffff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    padding: 24px;
+    box-shadow: var(--shadow-sm);
+}
+
+.doctor-admin-card-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 18px;
+}
+
+.doctor-admin-card-head h2 {
+    font-size: 1.05rem;
+    margin-bottom: 6px;
+}
+
+.doctor-admin-info-list li {
+    font-size: 0.88rem;
+    color: var(--color-text-light);
+    margin-bottom: 6px;
+}
+
+.doctor-admin-info-list strong {
+    color: var(--color-text);
+}
+
+.doctor-admin-details {
+    margin: 14px 0;
+    font-size: 0.88rem;
+}
+
+.doctor-admin-details summary {
+    cursor: pointer;
+    font-weight: 600;
+    color: var(--color-primary);
+    margin-bottom: 10px;
+}
+
+.doctor-admin-description {
+    color: var(--color-text-light);
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.doctor-admin-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+
+.doctor-admin-actions form {
+    flex: 1;
+}
+
+.btn-sm {
+    width: 100%;
+    padding: 8px 14px;
+    font-size: 0.85rem;
+}
+
+.btn-success {
+    background-color: var(--color-success-text);
+    color: #ffffff;
+}
+
+.btn-success:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.btn-danger {
+    background-color: var(--color-error-text);
+    color: #ffffff;
+}
+
+.btn-danger:hover:not(:disabled) {
+    opacity: 0.9;
+    transform: translateY(-1px);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
 /* ---------- Alertes / messages flash ---------- */
 .flash-container {
     padding-top: 20px;
@@ -711,6 +1059,20 @@ h1, h2, h3, h4 {
     color: var(--color-info-text);
 }
 
+/* ---------- Messages "toast" temporaires ---------- */
+.toast-container {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    width: min(90vw, 420px);
+}
+
+.toast-container .alert {
+    box-shadow: var(--shadow-lg);
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 960px) {
     .cards-grid {
@@ -727,6 +1089,10 @@ h1, h2, h3, h4 {
 
     .dashboard-grid {
         grid-template-columns: repeat(2, 1fr);
+    }
+
+    .doctor-admin-grid {
+        grid-template-columns: 1fr;
     }
 }
 
@@ -789,6 +1155,24 @@ h1, h2, h3, h4 {
     .dashboard-grid {
         grid-template-columns: 1fr;
     }
+
+    .profile-header-card,
+    .profile-summary-card {
+        flex-direction: column;
+        text-align: center;
+    }
+
+    .profile-contact-list {
+        text-align: left;
+    }
+
+    .profile-edit-panel {
+        padding: 20px;
+    }
+
+    .dashboard-subnav {
+        top: 0;
+    }
 }
 
 @media (max-width: 560px) {
@@ -803,5 +1187,9 @@ h1, h2, h3, h4 {
 
     .auth-card {
         padding: 28px 22px;
+    }
+
+    .doctor-admin-actions {
+        flex-direction: column;
     }
 }
