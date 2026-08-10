@@ -1948,3 +1948,298 @@ h1, h2, h3, h4 {
         text-align: center;
     }
 }
+
+/* =====================================================================
+ * Ordonnances (Étape 6)
+ * ================================================================== */
+
+.profile-form .form-row,
+.prescription-form .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+}
+
+.prescription-items-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.prescription-items-header .profile-form-section-title {
+    margin-bottom: 0;
+    flex: 1;
+}
+
+.medication-rows {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    margin: 16px 0 24px;
+}
+
+.medication-row {
+    position: relative;
+    margin: 0;
+    padding: 18px 18px 8px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background-color: var(--color-bg-alt);
+}
+
+.medication-row legend {
+    padding: 0 6px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--color-primary-dark);
+}
+
+.btn-remove-med {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    color: var(--color-text-light);
+    font-size: 1.25rem;
+    line-height: 1;
+    cursor: pointer;
+}
+
+.btn-remove-med:hover {
+    color: var(--color-error-text);
+    border-color: var(--color-error-text);
+}
+
+.form-actions-row {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 8px;
+}
+
+.prescription-from-consultation {
+    margin-top: 32px;
+    padding: 24px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    background: #fff;
+}
+
+.prescription-from-consultation p {
+    margin: 0 0 16px;
+    color: var(--color-text-light);
+}
+
+.prescription-actions {
+    margin-bottom: 20px;
+}
+
+.prescription-detail-card {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 24px 28px;
+    box-shadow: var(--shadow-sm);
+}
+
+.prescription-detail-card h2 {
+    font-size: 1.05rem;
+    margin: 0 0 14px;
+    color: var(--color-primary-dark);
+}
+
+.prescription-notes-block {
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.prescription-notes-block p {
+    margin: 0;
+    white-space: pre-wrap;
+}
+
+.prescription-items-table-wrap {
+    overflow-x: auto;
+}
+
+.prescription-items-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.prescription-items-table th,
+.prescription-items-table td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+}
+
+.prescription-items-table th {
+    font-size: 0.85rem;
+    color: var(--color-text-light);
+    font-weight: 600;
+}
+
+/* Impression ordonnance */
+.prescription-print-page {
+    background: var(--color-bg-alt);
+    margin: 0;
+    padding: 24px 16px 48px;
+}
+
+.print-toolbar {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-bottom: 24px;
+}
+
+.prescription-print-sheet {
+    max-width: 800px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: 36px 40px;
+    box-shadow: var(--shadow-sm);
+}
+
+.print-header {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 18px;
+    border-bottom: 2px solid var(--color-primary);
+    margin-bottom: 20px;
+}
+
+.print-brand strong {
+    display: block;
+    font-size: 1.2rem;
+    color: var(--color-primary-dark);
+}
+
+.print-brand span,
+.print-doctor-block {
+    font-size: 0.95rem;
+    color: var(--color-text);
+    line-height: 1.45;
+}
+
+.print-doctor-block {
+    text-align: right;
+}
+
+.print-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 24px;
+    font-size: 0.98rem;
+}
+
+.print-medications h1 {
+    font-size: 1.15rem;
+    margin: 0 0 14px;
+}
+
+.print-med-list {
+    margin: 0;
+    padding-left: 22px;
+}
+
+.print-med-list > li {
+    margin-bottom: 14px;
+}
+
+.print-med-list ul {
+    margin: 6px 0 0;
+    padding-left: 18px;
+    color: var(--color-text-light);
+}
+
+.print-notes {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--color-border);
+}
+
+.print-notes h2 {
+    font-size: 1rem;
+    margin: 0 0 8px;
+}
+
+.print-footer {
+    margin-top: 40px;
+}
+
+.print-signature {
+    text-align: right;
+    margin-bottom: 28px;
+}
+
+.print-signature-line {
+    width: 220px;
+    height: 60px;
+    margin: 8px 0 8px auto;
+    border-bottom: 1px solid var(--color-text);
+}
+
+.print-disclaimer {
+    font-size: 0.8rem;
+    color: var(--color-text-light);
+    border-top: 1px solid var(--color-border);
+    padding-top: 12px;
+}
+
+@media (max-width: 768px) {
+    .profile-form .form-row,
+    .prescription-form .form-row {
+        grid-template-columns: 1fr;
+    }
+
+    .print-header {
+        flex-direction: column;
+    }
+
+    .print-doctor-block {
+        text-align: left;
+    }
+
+    .prescription-print-sheet {
+        padding: 24px 18px;
+    }
+}
+
+@media print {
+    .no-print,
+    .site-header,
+    .site-footer,
+    .dashboard-subnav,
+    .print-toolbar {
+        display: none !important;
+    }
+
+    body.prescription-print-page {
+        background: #fff;
+        padding: 0;
+    }
+
+    .prescription-print-sheet {
+        max-width: none;
+        border: none;
+        box-shadow: none;
+        border-radius: 0;
+        padding: 0;
+    }
+}

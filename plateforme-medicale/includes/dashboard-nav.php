@@ -21,12 +21,14 @@ $dashboardNavItems = match ($dashboardNavRole) {
         ['label' => 'Trouver un médecin', 'url' => BASE_URL . '/pages/patient/doctors.php'],
         ['label' => 'Mes rendez-vous', 'url' => BASE_URL . '/pages/patient/appointments.php'],
         ['label' => 'Mon dossier médical', 'url' => BASE_URL . '/pages/patient/medical-record.php'],
+        ['label' => 'Mes ordonnances', 'url' => BASE_URL . '/pages/patient/prescriptions.php'],
         ['label' => 'Mon profil', 'url' => BASE_URL . '/pages/patient/profile.php'],
     ],
     'doctor' => [
         ['label' => 'Tableau de bord', 'url' => BASE_URL . '/pages/doctor/dashboard.php'],
         ['label' => 'Mes rendez-vous', 'url' => BASE_URL . '/pages/doctor/appointments.php'],
         ['label' => 'Mes consultations', 'url' => BASE_URL . '/pages/doctor/consultations.php'],
+        ['label' => 'Mes ordonnances', 'url' => BASE_URL . '/pages/doctor/prescriptions.php'],
         ['label' => 'Mes disponibilités', 'url' => BASE_URL . '/pages/doctor/availability.php'],
         ['label' => 'Mon profil', 'url' => BASE_URL . '/pages/doctor/profile.php'],
     ],
@@ -38,6 +40,17 @@ $dashboardNavItems = match ($dashboardNavRole) {
 };
 
 $dashboardNavCurrentFile = basename(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH) ?? '');
+
+// Pages liées : activer le lien parent dans la sous-navigation.
+$dashboardNavActiveAliases = [
+    'view-prescription.php'  => 'prescriptions.php',
+    'edit-prescription.php'  => 'prescriptions.php',
+    'create-prescription.php'=> 'prescriptions.php',
+    'edit-consultation.php'  => 'consultations.php',
+    'create-consultation.php'=> 'consultations.php',
+    'patient-record.php'     => 'consultations.php',
+];
+$dashboardNavActiveFile = $dashboardNavActiveAliases[$dashboardNavCurrentFile] ?? $dashboardNavCurrentFile;
 ?>
 <?php if (!empty($dashboardNavItems)): ?>
 <nav class="dashboard-subnav" aria-label="Navigation de l'espace">
@@ -47,7 +60,7 @@ $dashboardNavCurrentFile = basename(parse_url($_SERVER['REQUEST_URI'] ?? '', PHP
                 <li>
                     <a
                         href="<?php echo e($item['url']); ?>"
-                        class="<?php echo basename($item['url']) === $dashboardNavCurrentFile ? 'is-active' : ''; ?>"
+                        class="<?php echo basename($item['url']) === $dashboardNavActiveFile ? 'is-active' : ''; ?>"
                     ><?php echo e($item['label']); ?></a>
                 </li>
             <?php endforeach; ?>

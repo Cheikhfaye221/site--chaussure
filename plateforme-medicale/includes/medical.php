@@ -459,3 +459,372 @@ function logAudit(PDO $pdo, int $userId, string $action, string $resourceType, ?
         'resource_id'   => $resourceId,
     ]);
 }
+
+/* =====================================================================
+ * ORDONNANCES (prescriptions)
+ *
+ * La plateforme ne génère et ne suggère jamais de médicament, de
+ * posologie ou de diagnostic : elle stocke uniquement ce que le médecin
+ * saisit lui-même sous sa responsabilité professionnelle.
+ * ================================================================== */
+
+const PRESCRIPTION_STATUS_LABELS = [
+    'active'    => 'Active',
+    'completed' => 'Terminée',
+    'cancelled' => 'Annulée',
+];
+
+/**
+ * Retourne le libellé et la classe CSS associés à un statut d'ordonnance.
+ */
+function prescriptionStatusBadge(string $status): array
+{
+    return match ($status) {
+        'active'    => ['label' => 'Active', 'class' => 'badge-success'],
+        'completed' => ['label' => 'Terminée', 'class' => 'badge-info'],
+        'cancelled' => ['label' => 'Annulée', 'class' => 'badge-neutral'],
+        default     => ['label' => $status, 'class' => 'badge-neutral'],
+    };
+}
+
+/**
+ * Récupère une ordonnance UNIQUEMENT si elle appartient au médecin
+ * donné (vérifié dans la requête SQL). Retourne null sinon : un
+ * médecin ne peut jamais accéder à l'ordonnance d'un confrère par
+ * ce biais, même en modifiant un identifiant dans l'URL.
+ */
+function fetchPrescriptionForDoctor(PDO $pdo, int $prescriptionId, int $doctorId): ?array
+{
+    $stmt = $pdo->prepare(
+        "SELECT p.*,
+                CONCAT(pu.first_name, ' ', pu.last_name) AS patient_name,
+                pp.date_of_birth AS patient_date_of_birth,
+                CONCAT(du.first_name, ' ', du.last_name) AS doctor_name,
+                dp.specialty, dp.clinic_name, dp.professional_address, dp.city AS clinic_city,
+                dp.professional_number
+         FROM prescriptions p
+         INNER JOIN users pu ON pu.id = p.patient_id
+         LEFT JOIN patient_profiles pp ON pp.user_id = p.patient_id
+         INNER JOIN users du ON du.id = p.doctor_id
+         LEFT JOIN doctor_profiles dp ON dp.user_id = p.doctor_id
+         WHERE p.id = :id AND p.doctor_id = :doctor_id
+         LIMIT 1"
+    );
+    $stmt->execute(['id' => $prescriptionId, 'doctor_id' => $doctorId]);
+    $prescription = $stmt->fetch();
+
+    return $prescription !== false ? $prescription : null;
+}
+
+/**
+ * Récupère une ordonnance UNIQUEMENT si elle appartient au patient
+ * donné (vérifié dans la requête SQL).
+ */
+function fetchPrescriptionForPatient(PDO $pdo, int $prescriptionId, int $patientId): ?array
+{
+    $stmt = $pdo->prepare(
+        "SELECT p.*,
+                CONCAT(pu.first_name, ' ', pu.last_name) AS patient_name,
+                pp.date_of_birth AS patient_date_of_birth,
+                CONCAT(du.first_name, ' ', du.last_name) AS doctor_name,
+                dp.specialty, dp.clinic_name, dp.professional_address, dp.city AS clinic_city,
+                dp.professional_number
+         FROM prescriptions p
+         INNER JOIN users pu ON pu.id = p.patient_id
+         LEFT JOIN patient_profiles pp ON pp.user_id = p.patient_id
+         INNER JOIN users du ON du.id = p.doctor_id
+         LEFT JOIN doctor_profiles dp ON dp.user_id = p.doctor_id
+         WHERE p.id = :id AND p.patient_id = :patient_id
+         LIMIT 1"
+    );
+    $stmt->execute(['id' => $prescriptionId, 'patient_id' => $patientId]);
+    $prescription = $stmt->fetch();
+
+    return $prescription !== false ? $prescription : null;
+}
+
+/**
+ * Lignes de médicaments d'une ordonnance, dans l'ordre de saisie.
+ */
+function fetchPrescriptionItems(PDO $pdo, int $prescriptionId): array
+{
+    $stmt = $pdo->prepare(
+        'SELECT id, medication_name, dosage, frequency, duration, instructions
+         FROM prescription_items
+         WHERE prescription_id = :prescription_id
+         ORDER BY id ASC'
+    );
+    $stmt->execute(['prescription_id' => $prescriptionId]);
+
+    return $stmt->fetchAll();
+}
+
+/**
+ * Liste des ordonnances d'un médecin (avec filtre facultatif par nom
+ * de patient et/ou date).
+ */
+function fetchPrescriptionsForDoctor(
+    PDO $pdo,
+    int $doctorId,
+    string $searchPatientName = '',
+    string $dateFilter = '',
+    string $statusFilter = ''
+): array {
+    $sql = "SELECT p.id, p.prescription_date, p.status, p.patient_id, p.consultation_id,
+                   CONCAT(u.first_name, ' ', u.last_name) AS patient_name,
+                   (SELECT COUNT(*) FROM prescription_items pi WHERE pi.prescription_id = p.id) AS item_count
+            FROM prescriptions p
+            INNER JOIN users u ON u.id = p.patient_id
+            WHERE p.doctor_id = :doctor_id";
+    $params = ['doctor_id' => $doctorId];
+
+    if ($searchPatientName !== '') {
+        $sql .= " AND CONCAT(u.first_name, ' ', u.last_name) LIKE :search";
+        $params['search'] = '%' . $searchPatientName . '%';
+    }
+
+    if ($dateFilter !== '') {
+        $sql .= ' AND p.prescription_date = :date_filter';
+        $params['date_filter'] = $dateFilter;
+    }
+
+    if ($statusFilter !== '' && array_key_exists($statusFilter, PRESCRIPTION_STATUS_LABELS)) {
+        $sql .= ' AND p.status = :status_filter';
+        $params['status_filter'] = $statusFilter;
+    }
+
+    $sql .= ' ORDER BY p.prescription_date DESC, p.id DESC LIMIT 200';
+
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute($params);
+
+    return $stmt->fetchAll();
+}
+
+/**
+ * Liste des ordonnances d'un patient (ses propres ordonnances uniquement).
+ */
+function fetchPrescriptionsForPatient(PDO $pdo, int $patientId): array
+{
+    $stmt = $pdo->prepare(
+        "SELECT p.id, p.prescription_date, p.status, p.doctor_id, p.consultation_id,
+                CONCAT(u.first_name, ' ', u.last_name) AS doctor_name, d.specialty,
+                (SELECT COUNT(*) FROM prescription_items pi WHERE pi.prescription_id = p.id) AS item_count
+         FROM prescriptions p
+         INNER JOIN users u ON u.id = p.doctor_id
+         LEFT JOIN doctor_profiles d ON d.user_id = p.doctor_id
+         WHERE p.patient_id = :patient_id
+         ORDER BY p.prescription_date DESC, p.id DESC"
+    );
+    $stmt->execute(['patient_id' => $patientId]);
+
+    return $stmt->fetchAll();
+}
+
+/**
+ * Valide et normalise les lignes de médicaments saisies dans un
+ * formulaire. Retourne un tableau d'erreurs (vide si tout est valide)
+ * et remplit $normalizedItems avec les lignes nettoyées.
+ *
+ * @param array<int, array<string, mixed>> $rawItems
+ * @param array<int, array<string, string|null>> $normalizedItems
+ * @param array<int, string> $errors
+ */
+function validatePrescriptionItems(array $rawItems, array &$normalizedItems, array &$errors): void
+{
+    $normalizedItems = [];
+
+    foreach ($rawItems as $index => $item) {
+        $name = clean_input((string) ($item['medication_name'] ?? ''));
+        $dosage = clean_input((string) ($item['dosage'] ?? ''));
+        $frequency = clean_input((string) ($item['frequency'] ?? ''));
+        $duration = clean_input((string) ($item['duration'] ?? ''));
+        $instructions = clean_input((string) ($item['instructions'] ?? ''));
+
+        // Une ligne entièrement vide est ignorée (le médecin peut avoir
+        // laissé une ligne d'ajout vide à la fin du formulaire).
+        if ($name === '' && $dosage === '' && $frequency === '' && $duration === '' && $instructions === '') {
+            continue;
+        }
+
+        $lineNumber = $index + 1;
+
+        if ($name === '' || mb_strlen($name) < 2) {
+            $errors[] = "Médicament {$lineNumber} : veuillez indiquer le nom du médicament.";
+        }
+
+        if (mb_strlen($name) > 255) {
+            $errors[] = "Médicament {$lineNumber} : le nom est trop long.";
+        }
+
+        if ($dosage === '') {
+            $errors[] = "Médicament {$lineNumber} : veuillez indiquer le dosage.";
+        }
+
+        if ($frequency === '') {
+            $errors[] = "Médicament {$lineNumber} : veuillez indiquer la fréquence.";
+        }
+
+        if ($duration === '') {
+            $errors[] = "Médicament {$lineNumber} : veuillez indiquer la durée.";
+        }
+
+        if (mb_strlen($dosage) > 150 || mb_strlen($frequency) > 150 || mb_strlen($duration) > 100) {
+            $errors[] = "Médicament {$lineNumber} : un des champs est trop long.";
+        }
+
+        if (mb_strlen($instructions) > 1000) {
+            $errors[] = "Médicament {$lineNumber} : les instructions sont trop longues.";
+        }
+
+        $normalizedItems[] = [
+            'medication_name' => $name,
+            'dosage'          => $dosage !== '' ? $dosage : null,
+            'frequency'       => $frequency !== '' ? $frequency : null,
+            'duration'        => $duration !== '' ? $duration : null,
+            'instructions'    => $instructions !== '' ? $instructions : null,
+        ];
+    }
+
+    if (empty($normalizedItems)) {
+        $errors[] = 'Veuillez ajouter au moins un médicament à l\'ordonnance.';
+    }
+}
+
+/**
+ * Crée une ordonnance et ses lignes de médicaments dans une
+ * transaction. Retourne l'identifiant de l'ordonnance créée.
+ *
+ * @param array<int, array<string, string|null>> $items
+ */
+function createPrescription(PDO $pdo, int $consultationId, int $patientId, int $doctorId, string $date, ?string $notes, array $items): int
+{
+    $pdo->beginTransaction();
+
+    try {
+        $pdo->prepare(
+            'INSERT INTO prescriptions (consultation_id, patient_id, doctor_id, prescription_date, notes, status)
+             VALUES (:consultation_id, :patient_id, :doctor_id, :prescription_date, :notes, \'active\')'
+        )->execute([
+            'consultation_id'    => $consultationId,
+            'patient_id'         => $patientId,
+            'doctor_id'          => $doctorId,
+            'prescription_date'  => $date,
+            'notes'              => $notes,
+        ]);
+
+        $prescriptionId = (int) $pdo->lastInsertId();
+
+        $itemStmt = $pdo->prepare(
+            'INSERT INTO prescription_items (prescription_id, medication_name, dosage, frequency, duration, instructions)
+             VALUES (:prescription_id, :medication_name, :dosage, :frequency, :duration, :instructions)'
+        );
+
+        foreach ($items as $item) {
+            $itemStmt->execute([
+                'prescription_id' => $prescriptionId,
+                'medication_name' => $item['medication_name'],
+                'dosage'          => $item['dosage'],
+                'frequency'       => $item['frequency'],
+                'duration'        => $item['duration'],
+                'instructions'    => $item['instructions'],
+            ]);
+        }
+
+        $pdo->commit();
+
+        return $prescriptionId;
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $exception;
+    }
+}
+
+/**
+ * Remplace entièrement les lignes de médicaments d'une ordonnance et
+ * met à jour ses notes / statut (transaction : tout ou rien).
+ *
+ * @param array<int, array<string, string|null>> $items
+ */
+function updatePrescription(PDO $pdo, int $prescriptionId, int $doctorId, ?string $notes, string $status, array $items): void
+{
+    if (!array_key_exists($status, PRESCRIPTION_STATUS_LABELS)) {
+        throw new InvalidArgumentException('Statut d\'ordonnance invalide.');
+    }
+
+    $pdo->beginTransaction();
+
+    try {
+        // Vérifie l'appartenance avant toute modification (rowCount
+        // d'un UPDATE peut être 0 si les valeurs n'ont pas changé).
+        $ownerStmt = $pdo->prepare(
+            'SELECT id FROM prescriptions WHERE id = :id AND doctor_id = :doctor_id LIMIT 1'
+        );
+        $ownerStmt->execute(['id' => $prescriptionId, 'doctor_id' => $doctorId]);
+        if ($ownerStmt->fetch() === false) {
+            throw new RuntimeException('Prescription introuvable ou non autorisée.');
+        }
+
+        $pdo->prepare(
+            'UPDATE prescriptions SET notes = :notes, status = :status
+             WHERE id = :id AND doctor_id = :doctor_id'
+        )->execute([
+            'notes'     => $notes,
+            'status'    => $status,
+            'id'        => $prescriptionId,
+            'doctor_id' => $doctorId,
+        ]);
+
+        // En cas d'annulation, on conserve l'historique des lignes
+        // déjà prescrites (pas de suppression / remplacement).
+        if ($status !== 'cancelled') {
+            $pdo->prepare('DELETE FROM prescription_items WHERE prescription_id = :id')
+                ->execute(['id' => $prescriptionId]);
+
+            $itemStmt = $pdo->prepare(
+                'INSERT INTO prescription_items (prescription_id, medication_name, dosage, frequency, duration, instructions)
+                 VALUES (:prescription_id, :medication_name, :dosage, :frequency, :duration, :instructions)'
+            );
+
+            foreach ($items as $item) {
+                $itemStmt->execute([
+                    'prescription_id' => $prescriptionId,
+                    'medication_name' => $item['medication_name'],
+                    'dosage'          => $item['dosage'],
+                    'frequency'       => $item['frequency'],
+                    'duration'        => $item['duration'],
+                    'instructions'    => $item['instructions'],
+                ]);
+            }
+        }
+
+        $pdo->commit();
+    } catch (Throwable $exception) {
+        if ($pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $exception;
+    }
+}
+
+/**
+ * Informations du médecin pour l'en-tête d'une ordonnance imprimable.
+ */
+function fetchDoctorPrintInfo(PDO $pdo, int $doctorId): ?array
+{
+    $stmt = $pdo->prepare(
+        "SELECT u.first_name, u.last_name, u.phone, u.email,
+                d.specialty, d.clinic_name, d.professional_address, d.city,
+                d.professional_number
+         FROM users u
+         LEFT JOIN doctor_profiles d ON d.user_id = u.id
+         WHERE u.id = :id AND u.role = 'doctor'
+         LIMIT 1"
+    );
+    $stmt->execute(['id' => $doctorId]);
+    $doctor = $stmt->fetch();
+
+    return $doctor !== false ? $doctor : null;
+}

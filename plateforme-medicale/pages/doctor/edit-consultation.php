@@ -254,6 +254,15 @@ require __DIR__ . '/../../includes/dashboard-nav.php';
 
             <button type="submit" class="btn btn-primary">Enregistrer les modifications</button>
         </form>
+
+        <div class="prescription-from-consultation">
+            <h2 class="profile-form-section-title">Ordonnance</h2>
+            <p>Rédigez une ordonnance liée à cette consultation. Les médicaments sont saisis manuellement.</p>
+            <a
+                href="<?php echo BASE_URL; ?>/pages/doctor/create-prescription.php?consultation_id=<?php echo (int) $consultationId; ?>"
+                class="btn btn-primary"
+            >Créer une ordonnance</a>
+        </div>
     </div>
 </section>
 <?php

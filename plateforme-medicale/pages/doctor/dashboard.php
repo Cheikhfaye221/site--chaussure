@@ -103,6 +103,13 @@ require __DIR__ . '/../../includes/dashboard-nav.php';
                 <span class="dashboard-card-cta">Accéder &rarr;</span>
             </a>
 
+            <a href="<?php echo BASE_URL; ?>/pages/doctor/prescriptions.php" class="dashboard-card dashboard-card-link">
+                <div class="dashboard-card-icon" aria-hidden="true">&#128138;</div>
+                <h2>Mes ordonnances</h2>
+                <p>Consultez et gérez les ordonnances rédigées pour vos patients.</p>
+                <span class="dashboard-card-cta">Accéder &rarr;</span>
+            </a>
+
             <a href="<?php echo BASE_URL; ?>/pages/doctor/profile.php" class="dashboard-card dashboard-card-link">
                 <div class="dashboard-card-icon" aria-hidden="true">&#128100;</div>
                 <h2>Mon profil</h2>

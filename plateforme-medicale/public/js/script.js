@@ -24,6 +24,7 @@ document.addEventListener('DOMContentLoaded', function () {
     initAvailabilityDayHighlight();
     initBookingForm();
     initMedicalTabs();
+    initPrescriptionForm();
 });
 
 /**
@@ -523,4 +524,86 @@ function initLoginFormValidation() {
             event.preventDefault();
         }
     });
+}
+
+/**
+ * Formulaire d'ordonnance : ajout / suppression dynamique de lignes
+ * de médicaments. Aucune suggestion de médicament n'est proposée.
+ */
+function initPrescriptionForm() {
+    const form = document.getElementById('prescriptionForm');
+    const rowsContainer = document.getElementById('medicationRows');
+    const addButton = document.getElementById('addMedicationBtn');
+    const template = document.getElementById('medicationRowTemplate');
+
+    if (!form || !rowsContainer || !addButton || !template) {
+        return;
+    }
+
+    let nextIndex = rowsContainer.querySelectorAll('.medication-row').length;
+
+    function renumberLegends() {
+        rowsContainer.querySelectorAll('.medication-row').forEach(function (row, index) {
+            const legend = row.querySelector('legend');
+            if (legend) {
+                legend.textContent = 'Médicament ' + (index + 1);
+            }
+        });
+    }
+
+    function updateRemoveButtons() {
+        const rows = rowsContainer.querySelectorAll('.medication-row');
+        rows.forEach(function (row) {
+            const button = row.querySelector('.btn-remove-med');
+            if (!button) {
+                return;
+            }
+            button.disabled = rows.length <= 1;
+            button.style.visibility = rows.length <= 1 ? 'hidden' : 'visible';
+        });
+    }
+
+    addButton.addEventListener('click', function () {
+        const html = template.innerHTML
+            .replace(/__INDEX__/g, String(nextIndex))
+            .replace(/__NUM__/g, String(rowsContainer.querySelectorAll('.medication-row').length + 1));
+
+        const wrapper = document.createElement('div');
+        wrapper.innerHTML = html.trim();
+        const row = wrapper.firstElementChild;
+        if (!row) {
+            return;
+        }
+
+        rowsContainer.appendChild(row);
+        nextIndex += 1;
+        renumberLegends();
+        updateRemoveButtons();
+
+        const firstInput = row.querySelector('input');
+        if (firstInput) {
+            firstInput.focus();
+        }
+    });
+
+    rowsContainer.addEventListener('click', function (event) {
+        const button = event.target.closest('.btn-remove-med');
+        if (!button || !rowsContainer.contains(button)) {
+            return;
+        }
+
+        const rows = rowsContainer.querySelectorAll('.medication-row');
+        if (rows.length <= 1) {
+            return;
+        }
+
+        const row = button.closest('.medication-row');
+        if (row) {
+            row.remove();
+            renumberLegends();
+            updateRemoveButtons();
+        }
+    });
+
+    updateRemoveButtons();
 }
