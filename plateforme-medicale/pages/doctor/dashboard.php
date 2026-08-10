@@ -6,6 +6,7 @@ define('APP_RUNNING', true);
 
 require_once __DIR__ . '/../../config/database.php';
 require_once __DIR__ . '/../../includes/functions.php';
+require_once __DIR__ . '/../../includes/appointments.php';
 
 start_session_if_needed();
 requireRole('doctor');
@@ -23,6 +24,19 @@ $stmt = $pdo->prepare(
 );
 $stmt->execute(['id' => $userId]);
 $profile = $stmt->fetch() ?: [];
+
+$todayStmt = $pdo->prepare(
+    "SELECT a.id, a.start_time, a.status, a.reason,
+            u.first_name AS patient_first_name, u.last_name AS patient_last_name, u.phone AS patient_phone
+     FROM appointments a
+     INNER JOIN users u ON u.id = a.patient_id
+     WHERE a.doctor_id = :doctor_id
+       AND a.appointment_date = CURDATE()
+       AND a.status IN ('pending', 'confirmed')
+     ORDER BY a.start_time ASC"
+);
+$todayStmt->execute(['doctor_id' => $userId]);
+$todayAppointments = $todayStmt->fetchAll();
 
 $pageTitle = 'Espace médecin';
 $lastName = $profile['last_name'] ?? ($_SESSION['user_last_name'] ?? '');
@@ -68,12 +82,19 @@ require __DIR__ . '/../../includes/dashboard-nav.php';
         </div>
 
         <div class="dashboard-grid">
-            <button type="button" class="dashboard-card dashboard-card-action" data-coming-soon="La gestion des rendez-vous sera bientôt disponible.">
+            <a href="<?php echo BASE_URL; ?>/pages/doctor/appointments.php" class="dashboard-card dashboard-card-link">
                 <div class="dashboard-card-icon" aria-hidden="true">&#128197;</div>
                 <h2>Mes rendez-vous</h2>
                 <p>Consultez et gérez les rendez-vous de vos patients.</p>
-                <span class="badge-soon">Bientôt disponible</span>
-            </button>
+                <span class="dashboard-card-cta">Accéder &rarr;</span>
+            </a>
+
+            <a href="<?php echo BASE_URL; ?>/pages/doctor/availability.php" class="dashboard-card dashboard-card-link">
+                <div class="dashboard-card-icon" aria-hidden="true">&#128337;</div>
+                <h2>Mes disponibilités</h2>
+                <p>Définissez vos horaires de consultation.</p>
+                <span class="dashboard-card-cta">Accéder &rarr;</span>
+            </a>
 
             <button type="button" class="dashboard-card dashboard-card-action" data-coming-soon="La liste de vos patients sera bientôt disponible.">
                 <div class="dashboard-card-icon" aria-hidden="true">&#129658;</div>
@@ -89,6 +110,36 @@ require __DIR__ . '/../../includes/dashboard-nav.php';
                 <span class="dashboard-card-cta">Accéder &rarr;</span>
             </a>
         </div>
+
+        <div class="dashboard-section-header">
+            <h2>Rendez-vous du jour</h2>
+            <a href="<?php echo BASE_URL; ?>/pages/doctor/appointments.php" class="dashboard-card-cta">Voir tous mes rendez-vous &rarr;</a>
+        </div>
+
+        <?php if (empty($todayAppointments)): ?>
+            <div class="alert alert-info">Aucun rendez-vous prévu aujourd'hui.</div>
+        <?php else: ?>
+            <div class="appointment-list">
+                <?php foreach ($todayAppointments as $appointment): ?>
+                    <?php $badge = appointmentStatusBadge($appointment['status']); ?>
+                    <article class="appointment-card">
+                        <div class="appointment-card-body">
+                            <div class="appointment-card-head">
+                                <h2><?php echo e($appointment['patient_first_name'] . ' ' . $appointment['patient_last_name']); ?></h2>
+                                <span class="badge <?php echo e($badge['class']); ?>"><?php echo e($badge['label']); ?></span>
+                            </div>
+                            <ul class="appointment-meta">
+                                <li>&#128337; <?php echo e(substr((string) $appointment['start_time'], 0, 5)); ?></li>
+                                <li>&#128222; <?php echo e($appointment['patient_phone'] ?? 'Non renseigné'); ?></li>
+                                <?php if (!empty($appointment['reason'])): ?>
+                                    <li>&#128221; <?php echo e($appointment['reason']); ?></li>
+                                <?php endif; ?>
+                            </ul>
+                        </div>
+                    </article>
+                <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
     </div>
 </section>
 <?php

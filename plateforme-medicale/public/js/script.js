@@ -18,6 +18,11 @@ document.addEventListener('DOMContentLoaded', function () {
     initLoginFormValidation();
     initComingSoonButtons();
     initPhotoPreview();
+    initNotificationDropdown();
+    initConfirmDialogs();
+    initAvailabilityDurationToggle();
+    initAvailabilityDayHighlight();
+    initBookingForm();
 });
 
 /**
@@ -256,6 +261,204 @@ function initRegisterFormValidation() {
             event.preventDefault();
         }
     });
+}
+
+/**
+ * Ouvre / ferme le menu déroulant des notifications, et le referme si
+ * l'utilisateur clique en dehors.
+ */
+function initNotificationDropdown() {
+    const button = document.getElementById('notificationBellButton');
+    const dropdown = document.getElementById('notificationDropdown');
+
+    if (!button || !dropdown) {
+        return;
+    }
+
+    button.addEventListener('click', function (event) {
+        event.stopPropagation();
+        const isOpen = dropdown.classList.toggle('is-open');
+        button.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', function (event) {
+        if (!dropdown.contains(event.target) && event.target !== button) {
+            dropdown.classList.remove('is-open');
+            button.setAttribute('aria-expanded', 'false');
+        }
+    });
+}
+
+/**
+ * Demande une confirmation avant de soumettre un formulaire ou de
+ * cliquer un bouton marqué [data-confirm] (ex. annulation d'un
+ * rendez-vous), afin d'éviter les clics accidentels.
+ */
+function initConfirmDialogs() {
+    document.querySelectorAll('form[data-confirm]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (!window.confirm(form.getAttribute('data-confirm'))) {
+                event.preventDefault();
+            }
+        });
+    });
+
+    document.querySelectorAll('button[data-confirm]').forEach(function (button) {
+        button.addEventListener('click', function (event) {
+            if (!window.confirm(button.getAttribute('data-confirm'))) {
+                event.preventDefault();
+            }
+        });
+    });
+}
+
+/**
+ * Affiche/masque le champ de durée personnalisée sur le formulaire des
+ * disponibilités du médecin, selon le choix effectué dans le menu.
+ */
+function initAvailabilityDurationToggle() {
+    const select = document.getElementById('consultation_duration');
+    const customInput = document.getElementById('custom_duration');
+
+    if (!select || !customInput) {
+        return;
+    }
+
+    const toggle = function () {
+        customInput.classList.toggle('is-hidden', select.value !== 'custom');
+    };
+
+    select.addEventListener('change', toggle);
+    toggle();
+}
+
+/**
+ * Met en surbrillance visuelle une carte "jour" du formulaire de
+ * disponibilités lorsque la case "Disponible" est cochée/décochée.
+ */
+function initAvailabilityDayHighlight() {
+    document.querySelectorAll('.availability-day-card').forEach(function (card) {
+        const toggle = card.querySelector('.availability-toggle');
+
+        if (!toggle) {
+            return;
+        }
+
+        toggle.addEventListener('change', function () {
+            card.classList.toggle('is-available', toggle.checked);
+        });
+    });
+}
+
+/**
+ * Gère le formulaire de prise de rendez-vous : chargement dynamique des
+ * créneaux disponibles pour la date choisie, sélection d'un créneau, et
+ * mise à jour du récapitulatif avant confirmation.
+ *
+ * IMPORTANT : ceci est uniquement un confort d'utilisation. Le serveur
+ * revérifie systématiquement, de façon indépendante, que le créneau
+ * choisi est réellement disponible avant d'enregistrer le rendez-vous.
+ */
+function initBookingForm() {
+    const dateInput = document.getElementById('appointment_date');
+    const slotsContainer = document.getElementById('slotsContainer');
+    const selectedStartTimeInput = document.getElementById('selectedStartTime');
+    const confirmButton = document.getElementById('confirmBookingButton');
+    const reasonInput = document.getElementById('reason');
+    const recapDate = document.getElementById('recapDate');
+    const recapTime = document.getElementById('recapTime');
+    const recapReason = document.getElementById('recapReason');
+
+    if (!dateInput || !slotsContainer) {
+        return;
+    }
+
+    const doctorId = dateInput.getAttribute('data-doctor-id');
+    const slotsUrl = dateInput.getAttribute('data-slots-url');
+
+    function updateRecap() {
+        if (recapDate) {
+            recapDate.textContent = dateInput.value
+                ? new Date(dateInput.value + 'T00:00:00').toLocaleDateString('fr-FR', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })
+                : '—';
+        }
+        if (recapTime) {
+            recapTime.textContent = selectedStartTimeInput.value || '—';
+        }
+        if (recapReason && reasonInput) {
+            recapReason.textContent = reasonInput.value.trim() !== '' ? reasonInput.value.trim() : '—';
+        }
+        if (confirmButton) {
+            confirmButton.disabled = !dateInput.value || !selectedStartTimeInput.value;
+        }
+    }
+
+    function selectSlot(button) {
+        slotsContainer.querySelectorAll('.slot-button').forEach(function (btn) {
+            btn.classList.remove('is-selected');
+        });
+        button.classList.add('is-selected');
+        selectedStartTimeInput.value = button.getAttribute('data-time');
+        updateRecap();
+    }
+
+    function loadSlots() {
+        selectedStartTimeInput.value = '';
+        updateRecap();
+        slotsContainer.innerHTML = '<p class="field-hint">Chargement des créneaux disponibles...</p>';
+
+        if (!dateInput.value) {
+            return;
+        }
+
+        const url = slotsUrl + '?doctor_id=' + encodeURIComponent(doctorId) + '&date=' + encodeURIComponent(dateInput.value);
+
+        fetch(url, { headers: { 'X-Requested-With': 'XMLHttpRequest' } })
+            .then(function (response) {
+                return response.json();
+            })
+            .then(function (data) {
+                slotsContainer.innerHTML = '';
+
+                if (!data.success) {
+                    slotsContainer.innerHTML = '<p class="alert alert-error">' + escapeHtml(data.message || 'Une erreur est survenue.') + '</p>';
+                    return;
+                }
+
+                if (!data.slots || data.slots.length === 0) {
+                    slotsContainer.innerHTML = '<p class="alert alert-info">Ce médecin n\'a aucune disponibilité à cette date.</p>';
+                    return;
+                }
+
+                data.slots.forEach(function (slot) {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'slot-button';
+                    button.textContent = slot;
+                    button.setAttribute('data-time', slot);
+                    button.addEventListener('click', function () {
+                        selectSlot(button);
+                    });
+                    slotsContainer.appendChild(button);
+                });
+            })
+            .catch(function () {
+                slotsContainer.innerHTML = '<p class="alert alert-error">Impossible de charger les créneaux pour le moment.</p>';
+            });
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    dateInput.addEventListener('change', loadSlots);
+    if (reasonInput) {
+        reasonInput.addEventListener('input', updateRecap);
+    }
+
+    loadSlots();
 }
 
 /**
