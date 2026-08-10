@@ -1,0 +1,19 @@
+{
+  "name": "MediCare Sénégal",
+  "user": "ubuntu",
+  "install": "bash .cursor/install.sh",
+  "start": "bash .cursor/start.sh",
+  "terminals": [
+    {
+      "name": "php-server",
+      "command": "php -S 0.0.0.0:8080 -t plateforme-medicale",
+      "description": "Serveur de développement PHP pour MediCare Sénégal. Ouvrir http://localhost:8080/public/index.php."
+    }
+  ],
+  "ports": [
+    {
+      "name": "web",
+      "port": 8080
+    }
+  ]
+}
