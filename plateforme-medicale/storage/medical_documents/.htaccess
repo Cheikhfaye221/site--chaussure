@@ -1,0 +1,13 @@
+# Protection redondante (défense en profondeur) : ce dossier contient
+# les fichiers médicaux réels. Aucun accès direct, aucune exécution de
+# script, quelle que soit la configuration du dossier parent.
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+</IfModule>
